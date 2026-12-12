@@ -3,12 +3,17 @@ name: Build APK
 on:
   push:
     branches: [main, master]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,12 +29,58 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build debug APK
+      # Keystore opsional. Tanpa secret, release APK tetap dibuat
+      # memakai signing debug (installable), jadi Release tidak pernah kosong.
+      - name: Decode keystore
+        id: keystore
+        run: |
+          if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::KEYSTORE_BASE64 tidak diset; memakai signing debug."
+          fi
+
+      - name: Build release APK
+        env:
+          KEYSTORE_PATH: ${{ steps.keystore.outputs.available == 'true' && format('{0}/release.keystore', runner.temp) || '' }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle :app:assembleRelease --no-daemon
+
+      - name: Build debug APK (fallback)
         run: gradle :app:assembleDebug --no-daemon
 
-      - name: Upload APK
+      - name: Siapkan APK untuk Release
+        run: |
+          mkdir -p out
+          rel=$(ls app/build/outputs/apk/release/*.apk 2>/dev/null | head -n1)
+          dbg=$(ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -n1)
+
+          if [ -n "$rel" ] && [ -s "$rel" ]; then
+            cp "$rel" out/CamraR.apk
+            echo "APK release terpakai: $rel"
+          elif [ -n "$dbg" ]; then
+            cp "$dbg" out/CamraR.apk
+            echo "APK debug terpakai (installable): $dbg"
+          else
+            echo "::error::Tidak ada APK yang dihasilkan"
+            exit 1
+          fi
+
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: camrar-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: camrar-apk
+          path: out/CamraR.apk
           if-no-files-found: error
+
+      # Push tag v* -> Release dibuat dan selalu punya APK terlampir.
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/CamraR.apk
+          generate_release_notes: true

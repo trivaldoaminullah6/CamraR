@@ -15,6 +15,25 @@ android {
         versionName = "1.0"
     }
 
+    // Signing release: nilai diambil dari environment variable (diisi GitHub Actions dari secrets).
+    // Jika tidak lengkap, blok ini tidak aktif dan release APK tetap unsigned (tidak bisa di-install).
+    signingConfigs {
+        create("release") {
+            val storePath = System.getenv("KEYSTORE_PATH")
+            val storePassword = System.getenv("KEYSTORE_PASSWORD")
+            val alias = System.getenv("KEY_ALIAS")
+            val keyPassword = System.getenv("KEY_PASSWORD")
+            if (!storePath.isNullOrBlank() && !storePassword.isNullOrBlank() &&
+                !alias.isNullOrBlank() && !keyPassword.isNullOrBlank()
+            ) {
+                storeFile = file(storePath)
+                this.storePassword = storePassword
+                keyAlias = alias
+                this.keyPassword = keyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -22,6 +41,13 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            val storePath = System.getenv("KEYSTORE_PATH")
+            // Keystore hanya dipakai bila file benar-benar ada; selain itu fallback ke debug.
+            signingConfig = if (!storePath.isNullOrBlank() && file(storePath).exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 
