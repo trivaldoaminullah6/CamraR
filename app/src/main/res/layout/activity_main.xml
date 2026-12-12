@@ -4,69 +4,97 @@
     android:layout_height="match_parent"
     android:background="@color/black">
 
-    <androidx.camera.view.PreviewView
-        android:id="@+id/previewView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-
-    <com.camrar.GridOverlayView
-        android:id="@+id/gridOverlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/countdownText"
+    <com.camrar.AspectRatioLayout
+        android:id="@+id/previewContainer"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:textColor="@color/white"
-        android:textSize="72sp"
-        android:textStyle="bold"
-        android:visibility="gone" />
+        android:layout_gravity="center">
 
+        <androidx.camera.view.PreviewView
+            android:id="@+id/previewView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <com.camrar.GridOverlayView
+            android:id="@+id/gridOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/countdownText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:textColor="@color/white"
+            android:textSize="64sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </com.camrar.AspectRatioLayout>
+
+    <!-- Tombol atas ala iPhone -->
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="top"
-        android:background="@color/bar_scrim"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/pill_background"
         android:orientation="horizontal"
-        android:padding="4dp">
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="4dp">
 
         <TextView
             android:id="@+id/flashButton"
-            style="@style/ControlButton"
+            style="@style/PillButton"
             android:text="@string/flash_off" />
 
         <TextView
             android:id="@+id/timerButton"
-            style="@style/ControlButton"
+            style="@style/PillButton"
             android:text="@string/timer_off" />
 
         <TextView
+            android:id="@+id/ratioButton"
+            style="@style/PillButton"
+            android:text="@string/ratio_4_3" />
+
+        <TextView
             android:id="@+id/gridButton"
-            style="@style/ControlButton"
+            style="@style/PillButton"
             android:text="@string/grid_off" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/configButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="68dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/pill_background"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp"
+        android:text="@string/config_import_short"
+        android:textAllCaps="true"
+        android:textColor="@color/white"
+        android:textSize="12sp"
+        android:textStyle="bold" />
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:padding="16dp">
+        android:paddingHorizontal="24dp"
+        android:paddingBottom="32dp">
 
-        <TextView
-            android:id="@+id/switchButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+        <ImageView
+            android:id="@+id/thumbnailButton"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
             android:layout_gravity="start|center_vertical"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:padding="16dp"
-            android:text="@string/switch_camera"
-            android:textAllCaps="true"
-            android:textColor="@color/white"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:background="@drawable/thumbnail_background"
+            android:contentDescription="@string/open_last_photo"
+            android:scaleType="centerCrop" />
 
         <ImageButton
             android:id="@+id/shutterButton"
@@ -77,6 +105,19 @@
             android:contentDescription="@string/take_photo"
             android:scaleType="fitCenter"
             android:src="@drawable/shutter_button" />
+
+        <TextView
+            android:id="@+id/switchButton"
+            android:layout_width="wrap_content"
+            android:layout_height="52dp"
+            android:layout_gravity="end|center_vertical"
+            android:gravity="center"
+            android:paddingHorizontal="8dp"
+            android:text="@string/switch_camera"
+            android:textAllCaps="true"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:textStyle="bold" />
     </FrameLayout>
 
 </FrameLayout>

@@ -2,17 +2,19 @@ package com.camrar
 
 import android.os.Handler
 import android.os.Looper
-import androidx.camera.core.ImageCapture
+import android.view.View
 import android.widget.TextView
+import androidx.camera.core.ImageCapture
 
 /**
- * State kontrol kamera (flash, timer, grid) dan logika countdown.
+ * State kontrol kamera (flash, timer, grid, rasio) dan logika countdown.
  * Dipasangkan ke UI di MainActivity.
  */
 class CameraControls(
     private val flashButton: TextView,
     private val timerButton: TextView,
     private val gridButton: TextView,
+    private val ratioButton: TextView,
     private val countdownText: TextView,
     private val gridOverlay: GridOverlayView
 ) {
@@ -23,6 +25,14 @@ class CameraControls(
 
     /** Timer dalam milidetik; 0 berarti nonaktif. */
     var timerDelayMs: Long = 0L
+        private set
+
+    /** Rasio aktif. */
+    var aspectRatio: AspectRatioOption = AspectRatioOption.R4_3
+        private set
+
+    /** Config enhance hasil import XML. */
+    var enhanceSettings: EnhanceSettings = EnhanceSettings()
         private set
 
     private val handler = Handler(Looper.getMainLooper())
@@ -42,7 +52,7 @@ class CameraControls(
         return flashMode
     }
 
-    /** Timer: Off -> 3s -> 5s -> 10s -> Off */
+    /** Timer: Off -> 3 -> 5 -> 10 -> Off */
     fun cycleTimer(): Long {
         timerDelayMs = when (timerDelayMs) {
             0L -> 3_000L
@@ -57,6 +67,27 @@ class CameraControls(
             else -> timerButton.context.getString(R.string.timer_off)
         }
         return timerDelayMs
+    }
+
+    fun cycleRatio(): AspectRatioOption {
+        val all = AspectRatioOption.values()
+        val next = all[(aspectRatio.ordinal + 1) % all.size]
+        setRatio(next)
+        return next
+    }
+
+    fun setRatio(option: AspectRatioOption) {
+        aspectRatio = option
+        ratioButton.text = when (option) {
+            AspectRatioOption.R4_3 -> ratioButton.context.getString(R.string.ratio_4_3)
+            AspectRatioOption.R9_16 -> ratioButton.context.getString(R.string.ratio_9_16)
+            AspectRatioOption.R1_1 -> ratioButton.context.getString(R.string.ratio_1_1)
+            AspectRatioOption.FULL -> ratioButton.context.getString(R.string.ratio_full)
+        }
+    }
+
+    fun setEnhance(settings: EnhanceSettings) {
+        enhanceSettings = settings
     }
 
     fun toggleGrid(): Boolean {
@@ -81,14 +112,14 @@ class CameraControls(
         }
 
         var remaining = (delay / 1000L).toInt()
-        countdownText.visibility = android.view.View.VISIBLE
+        countdownText.visibility = View.VISIBLE
         countdownText.text = remaining.toString()
 
         val tick = object : Runnable {
             override fun run() {
                 remaining -= 1
                 if (remaining <= 0) {
-                    countdownText.visibility = android.view.View.GONE
+                    countdownText.visibility = View.GONE
                     countdownRunnable = null
                     action()
                 } else {
@@ -104,6 +135,6 @@ class CameraControls(
     fun cancelPending() {
         countdownRunnable?.let { handler.removeCallbacks(it) }
         countdownRunnable = null
-        countdownText.visibility = android.view.View.GONE
+        countdownText.visibility = View.GONE
     }
 }

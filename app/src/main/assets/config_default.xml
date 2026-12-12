@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Template config CamraR.
+    Impot lewat tombol "Config" di layar kamera.
+
+    contrast   : 1.0 netral, >1 lebih tegas, <1 lebih lembut (0.5 - 2.5)
+    saturation : 1.0 netral, >1 lebih hidup, 0 = hitam putih (0 - 3)
+    sharpen    : 0 mati, 0.3-0.8 standar "HD", >1 agresif (0 - 2)
+-->
+<cameraConfig>
+    <enhance contrast="1.05" saturation="1.10" sharpen="0.35" />
+</cameraConfig>

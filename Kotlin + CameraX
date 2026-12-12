@@ -87,3 +87,45 @@ androidx.camera:camera-view
 ## Langkah Selanjutnya
 
 Tulis kode lengkap tahap 1 (semua file di atas), lalu salin ke proyek Android Studio atau repo GitHub.
+
+---
+
+## Riwayat Perubahan
+
+### 2026-12-12 — Bug foto, UI iPhone, rasio, config XML
+
+**Bug: shutter membuat app tertutup, foto tidak tersimpan**
+- Penyebab: callback `onImageSaved` CameraX berjalan di thread `camrar-image-io`; `Toast` dipanggil dari thread tanpa Looper → crash. Entri MediaStore juga bisa tertinggal `IS_PENDING=1` sehingga foto tak terlihat di galeri.
+- Perbaikan: capture ke file cache → decode → rotasi EXIF → crop → enhance → tulis MediaStore → semua callback dikirim ke main thread (`PhotoSaver.postMain`). File lama `MediaStoreSaver.kt` dihapus.
+
+**UI ala iPhone**
+- Tombol kontrol atas dipusatkan dalam pill hitam semi-transparan (flash, timer, rasio, grid).
+- Bar bawah: thumbnail foto terakhir (kiri, membuka hasil), shutter bundar (tengah), flip kamera (kanan).
+- Preview memakai `AspectRatioLayout` — letterbox hitam di luar area rasio.
+- String tombol dipendekkan agar mirip label pill iOS; warna gelap penuh.
+
+**Pilihan rasio 4:3 / 9:16 / 1:1 / Full**
+- Aplikasi terkunci portrait, jadi rasio dinyatakan dalam orientasi tegak: 4:3 = 3:4, 9:16 = 9:16, 1:1, Full = tanpa crop.
+- `AspectRatioOption` sebagai state; `CameraManager.setAspect` mem-bind ulang preview + capture dengan `ResolutionSelector` + `AspectRatioStrategy` (9:16 memakai buffer 16:9 agar resolusi tinggi terjaga).
+- Preview dibingkai `AspectRatioLayout` (letterbox hitam).
+- Crop akhir di `PhotoSaver.cropToRatio` agar file keluaran benar-benar berasio terpilih.
+
+**Import config XML (efek "HD")**
+- Tombol `Config` membuka pemilih file (`OpenDocument`).
+- `ConfigLoader` mem-parse XML:
+  ```xml
+  <cameraConfig>
+      <enhance contrast="1.05" saturation="1.10" sharpen="0.35" />
+  </cameraConfig>
+  ```
+  Rentang: contrast 0.5–2.5, saturation 0–3, sharpen 0–2.
+- `ImageEnhancer` menerapkan ColorMatrix (contrast+saturation) dan unsharp mask 3x3 (sharpen) sebelum JPEG dikompres kualitas 95.
+- Config disimpan hanya untuk sesi (belum persisten); desain config lanjutan menyusul.
+- Template: `app/src/main/assets/config_default.xml`.
+
+**Perubahan file**
+- Baru: `PhotoSaver.kt`, `ImageEnhancer.kt`, `ConfigLoader.kt`, `AspectRatioLayout.kt`, `AspectRatioOption.kt`, `res/drawable/pill_background.xml`, `res/drawable/thumbnail_background.xml`, `assets/config_default.xml`
+- Diubah: `MainActivity.kt`, `CameraManager.kt`, `CameraControls.kt`, `activity_main.xml`, `strings.xml`, `themes.xml`, `app/build.gradle.kts` (+exifinterface 1.3.7)
+- Dihapus: `MediaStoreSaver.kt`
+
+**Belum diverifikasi:** kompilasi (tidak ada Gradle/Android SDK di mesin build lokal). Verifikasi lewat GitHub Actions.
