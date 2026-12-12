@@ -1,0 +1,89 @@
+# Rancangan Aplikasi Kamera Sederhana (Kotlin + CameraX)
+
+**Tujuan:** kamera ringan dengan kontrol manual, tanpa HDR+/Night Sight.
+
+**Perangkat target:** Tecno Pova 5 (Helio G99), Camera2 hardware level FULL.
+
+---
+
+## Fitur
+
+### Tahap 1 (MVP)
+
+- Preview kamera
+- Tombol foto (JPEG)
+- Ganti kamera depan/belakang
+- Flash on/off/auto
+- Grid 3x3
+- Timer 3/5/10 detik
+
+### Tahap 2
+
+- Rekam video
+- Tap untuk fokus dan slider exposure
+- Pilih lensa (wide/utama)
+
+### Tahap 3 (via Camera2 Interop)
+
+- ISO manual
+- Shutter speed manual
+- Fokus manual
+- White balance
+
+---
+
+## Struktur Proyek
+
+```
+app/
+ ├─ MainActivity.kt        -> izin + layar utama
+ ├─ CameraManager.kt       -> logika CameraX (preview, capture, switch)
+ ├─ CameraControls.kt      -> flash, timer, exposure, manual
+ ├─ res/layout/
+ │    └─ activity_main.xml -> PreviewView + tombol
+ └─ AndroidManifest.xml    -> izin CAMERA, RECORD_AUDIO
+```
+
+---
+
+## Dependency (build.gradle)
+
+```
+androidx.camera:camera-core
+androidx.camera:camera-camera2
+androidx.camera:camera-lifecycle
+androidx.camera:camera-view
+(versi 1.3.x)
+```
+
+---
+
+## Alur Kerja
+
+1. Minta izin Kamera (dan Mikrofon untuk video).
+2. Bind `Preview` + `ImageCapture` ke lifecycle.
+3. Tombol shutter memanggil `takePicture()` dan menyimpan ke galeri lewat MediaStore.
+4. Tombol ganti kamera mengubah `CameraSelector`.
+5. Fitur manual dipasang lewat `Camera2Interop.Extender`.
+
+---
+
+## Cara Membangun Tanpa Komputer
+
+- Simpan proyek di GitHub, lalu pakai GitHub Actions untuk build APK otomatis.
+- Unduh APK-nya langsung dari HP.
+
+---
+
+## Catatan Penting
+
+- Izin yang diminta hanya CAMERA (dan RECORD_AUDIO), jadi tidak kena masalah izin penyimpanan seperti GCam.
+- Karena Camera2 HP FULL, kontrol manual tahap 3 didukung.
+- Hasil foto setara kamera biasa, bukan setara GCam.
+- Library CameraX bukan aplikasi. Kotlin adalah bahasanya, CameraX adalah library kameranya, hasilnya aplikasi (APK) milik sendiri.
+
+---
+
+## Langkah Selanjutnya
+
+Tulis kode lengkap tahap 1 (semua file di atas), lalu salin ke proyek Android Studio atau repo GitHub.

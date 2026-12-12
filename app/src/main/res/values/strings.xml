@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CamraR</string>
+
+    <string name="flash_off">Flash: Off</string>
+    <string name="flash_on">Flash: On</string>
+    <string name="flash_auto">Flash: Auto</string>
+
+    <string name="timer_off">Timer: Off</string>
+    <string name="timer_3s">Timer: 3s</string>
+    <string name="timer_5s">Timer: 5s</string>
+    <string name="timer_10s">Timer: 10s</string>
+
+    <string name="grid_off">Grid: Off</string>
+    <string name="grid_on">Grid: On</string>
+
+    <string name="switch_camera">Flip</string>
+    <string name="take_photo">Take photo</string>
+
+    <string name="permission_denied">Camera permission required</string>
+    <string name="camera_unavailable">Camera unavailable</string>
+    <string name="front_camera_unavailable">Front camera unavailable</string>
+    <string name="capture_failed">Failed to save photo</string>
+    <string name="capture_saved">Photo saved</string>
+</resources>
